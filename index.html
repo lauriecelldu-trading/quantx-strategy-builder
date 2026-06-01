@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantX Strategy Builder | LDU AI QuantX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   LUMINA DESIGN SYSTEM — LDU AI QuantX | QuantX Strategy Builder
+══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #0A0A0A;
+  --surface: #141414;
+  --surface2: #1A1A1A;
+  --border: #262626;
+  --accent: #C9A961;
+  --accent-glow: rgba(201,169,97,0.15);
+  --text-primary: #F5F5F5;
+  --text-secondary: #A3A3A3;
+  --green: #5A9B7A;
+  --red: #B85C5C;
+  --blue: #7C9BB5;
+  --purple: #8B7BAB;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Helvetica Neue', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Progress Bar ── */
+#progress-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,10,10,0.96);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: none;
+}
+#progress-bar.visible { display: block; }
+.pb-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.pb-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+.pb-step { font-size: 12px; color: var(--accent); font-weight: 600; }
+.pb-track { width: 100%; height: 3px; background: var(--border); border-radius: 9999px; overflow: hidden; }
+.pb-fill { height: 100%; background: var(--accent); border-radius: 9999px; transition: width 0.6s var(--ease-expo); box-shadow: 0 0 10px rgba(201,169,97,0.35); }
+
+/* ── Typography ── */
+.display { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(32px,5vw,58px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.headline { font-size: clamp(20px,3.5vw,32px); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.q-number { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.q-label { font-size: clamp(18px,2.8vw,26px); font-weight: 700; line-height: 1.3; margin-bottom: 8px; letter-spacing: -0.01em; }
+.helper { font-size: 14px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px; }
+.section-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: var(--accent-glow); border: 1px solid rgba(201,169,97,0.2); border-radius: 9999px; padding: 5px 14px; margin-bottom: 12px; }
+.section-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 0; }
+
+/* ── Layout ── */
+.qscreen { padding: 110px 24px 80px; max-width: 720px; margin: 0 auto; animation: fadeUp 0.4s var(--ease-expo) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.section-head { padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+.nav-row { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+.card-gold { background: var(--surface); border: 1px solid rgba(201,169,97,0.25); border-radius: 18px; padding: 28px; position: relative; overflow: hidden; }
+.card-gold::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 15px; transition: all 0.2s var(--ease-smooth); border-radius: 9999px; padding: 13px 28px; text-decoration: none; line-height: 1; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-primary { background: var(--accent); color: #0A0A0A; }
+.btn-primary:not(:disabled):hover { background: #d4b96e; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,169,97,0.28); }
+.btn-secondary { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-secondary:not(:disabled):hover { color: var(--text-primary); border-color: #444; transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--text-secondary); padding: 10px 14px; font-size: 14px; }
+.btn-ghost:hover { color: var(--text-primary); }
+.btn-lg { padding: 17px 40px; font-size: 16px; }
+.btn-sm { padding: 8px 18px; font-size: 13px; }
+
+/* ── Inputs ── */
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text-primary); font-family: inherit;
+  font-size: 16px; padding: 13px 16px; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+}
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+  border-color: rgba(201,169,97,0.4); box-shadow: 0 0 0 3px rgba(201,169,97,0.1);
+}
+input::placeholder, textarea::placeholder { color: #3a3a3a; }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+.input-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.input-group { margin-bottom: 20px; }
+.char-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+
+/* ── Range Slider ── */
+input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; height: 5px; background: var(--border); border-radius: 9999px; outline: none; cursor: pointer; padding: 0; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: var(--accent); border-radius: 50%; cursor: pointer; box-shadow: 0 0 14px rgba(201,169,97,0.45); transition: transform 0.2s; }
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; background: var(--accent); border-radius: 50%; cursor: pointer; border: none; box-shadow: 0 0 14px rgba(201,169,97,0.45); }
+.slider-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+
+/* ── Option Cards (multi/single select) ── */
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 10px; margin-bottom: 20px; }
+.opt-grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); }
+.opt-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: all 0.18s var(--ease-smooth); display: flex; align-items: flex-start; gap: 12px; user-select: none; }
+.opt-card:hover { border-color: rgba(201,169,97,0.35); background: var(--surface2); transform: translateY(-2px); }
+.opt-card.selected { border-color: var(--accent); background: var(--accent-glow); }
+.opt-icon { font-size: 20px; flex-shrink: 0; width: 28px; text-align: center; margin-top: 1px; }
+.opt-body { flex: 1; }
+.opt-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.opt-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-top: 3px; }
+.opt-check { width: 18px; height: 18px; min-width: 18px; border: 2px solid var(--border); border-radius: 5px; background: transparent; position: relative; transition: all 0.18s; flex-shrink: 0; margin-top: 2px; }
+.opt-card.selected .opt-check { background: var(--accent); border-color: var(--accent); }
+.opt-check::after { content: ''; position: absolute; top: 2px; left: 5px; width: 5px; height: 9px; border: 2px solid #0A0A0A; border-top: none; border-left: none; transform: rotate(45deg); opacity: 0; transition: opacity 0.15s; }
+.opt-card.selected .opt-check::after { opacity: 1; }
+.opt-radio { width: 18px; height: 18px; min-width: 18px; border: 2px solid var(--border); border-radius: 50%; background: transparent; position: relative; transition: all 0.18s; flex-shrink: 0; margin-top: 2px; }
+.opt-card.selected .opt-radio { border-color: var(--accent); }
+.opt-radio::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 8px; height: 8px; background: var(--accent); border-radius: 50%; opacity: 0; transition: opacity 0.15s; }
+.opt-card.selected .opt-radio::after { opacity: 1; }
+
+/* ── Segmented Buttons ── */
+.seg-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.seg-btn { flex: 1; min-width: 110px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.18s; text-align: center; }
+.seg-btn:hover { border-color: rgba(201,169,97,0.3); color: var(--text-primary); }
+.seg-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+/* ── Number Stepper ── */
+.stepper { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; width: fit-content; }
+.step-btn { background: var(--surface); border: none; color: var(--text-primary); font-size: 22px; width: 50px; height: 50px; cursor: pointer; transition: background 0.18s; display: flex; align-items: center; justify-content: center; }
+.step-btn:hover { background: var(--surface2); }
+.step-val { background: var(--surface2); color: var(--accent); font-size: 22px; font-weight: 700; width: 70px; height: 50px; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--border); border-right: 1px solid var(--border); font-family: 'Courier New', monospace; }
+
+/* ── Calculation Displays ── */
+.calc-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 14px 0; }
+.calc-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
+.calc-row + .calc-row { border-top: 1px solid rgba(38,38,38,0.6); }
+.calc-key { color: var(--text-secondary); }
+.calc-val { font-weight: 700; font-family: 'Courier New', monospace; font-size: 14px; }
+.cv-accent { color: var(--accent); }
+.cv-green { color: var(--green); }
+.cv-red { color: var(--red); }
+.cv-warn { color: #E8A84C; }
+
+/* ── Alerts ── */
+.alert { border-radius: 12px; padding: 14px 18px; margin: 14px 0; display: flex; gap: 12px; align-items: flex-start; }
+.alert-warn { background: rgba(184,92,92,0.09); border: 1px solid rgba(184,92,92,0.28); }
+.alert-warn p { font-size: 14px; color: #E8A3A3; line-height: 1.55; }
+.alert-warn strong { color: #F5C5C5; }
+.alert-ok { background: rgba(90,155,122,0.09); border: 1px solid rgba(90,155,122,0.28); }
+.alert-ok p { font-size: 14px; color: #A3D4BC; line-height: 1.55; }
+.alert-info { background: rgba(124,155,181,0.09); border: 1px solid rgba(124,155,181,0.28); }
+.alert-info p { font-size: 14px; color: #C0D4E8; line-height: 1.55; }
+.alert-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Payoff Table ── */
+.payoff-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+.payoff-tbl th { text-align: left; padding: 9px 14px; background: var(--surface2); color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.payoff-tbl th:first-child { border-radius: 10px 0 0 10px; }
+.payoff-tbl th:last-child { border-radius: 0 10px 10px 0; }
+.payoff-tbl td { padding: 9px 14px; border-bottom: 1px solid rgba(38,38,38,0.5); font-family: 'Courier New', monospace; }
+.payoff-tbl tr.pos td { color: var(--green); }
+.payoff-tbl tr.neg td { color: var(--red); }
+.payoff-tbl tr.highlight { background: var(--accent-glow); }
+.payoff-tbl tr.highlight td { color: var(--accent); }
+
+/* ── Kelly Education ── */
+.kelly-edu { border: 1px solid rgba(201,169,97,0.2); border-radius: 20px; padding: 32px; position: relative; overflow: hidden; background: var(--surface); }
+.kelly-edu::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.formula-box { font-family: 'Courier New', monospace; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 20px 0; font-size: 14px; line-height: 1.9; color: var(--accent); }
+.formula-box .f-label { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.formula-box .f-line { color: var(--text-primary); }
+.formula-box .f-result { color: var(--accent); font-weight: 700; }
+
+/* ── Output Page ── */
+.output-page { padding: 60px 24px 80px; max-width: 720px; margin: 0 auto; }
+.output-header { text-align: center; margin-bottom: 48px; }
+.module-label { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.module-label::before, .module-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Strategy Card */
+.strategy-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 28px; }
+.sc-header { padding: 30px 30px 24px; border-bottom: 1px solid var(--border); position: relative; background: linear-gradient(135deg, #141414, #181818); }
+.sc-header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), rgba(201,169,97,0.25)); }
+.sc-name { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(22px,4vw,32px); font-weight: 700; margin-bottom: 14px; letter-spacing: -0.01em; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.pill { display: inline-flex; align-items: center; padding: 5px 13px; border-radius: 9999px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.pill-gold { background: var(--accent-glow); border: 1px solid rgba(201,169,97,0.3); color: var(--accent); }
+.pill-blue { background: rgba(124,155,181,0.1); border: 1px solid rgba(124,155,181,0.3); color: var(--blue); }
+.pill-purple { background: rgba(139,123,171,0.1); border: 1px solid rgba(139,123,171,0.3); color: var(--purple); }
+.pill-green { background: rgba(90,155,122,0.1); border: 1px solid rgba(90,155,122,0.3); color: var(--green); }
+.pill-red { background: rgba(184,92,92,0.1); border: 1px solid rgba(184,92,92,0.3); color: var(--red); }
+
+.sc-body { padding: 28px 30px; }
+.risk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 22px 0; }
+.risk-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.ri-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 7px; }
+.ri-val { font-size: 18px; font-weight: 700; color: var(--accent); font-family: 'Courier New', monospace; line-height: 1.2; }
+.ri-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.edge-box { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 18px 0; font-size: 14px; line-height: 1.65; font-style: italic; color: var(--text-secondary); }
+.expectancy-row { display: flex; gap: 16px; margin-top: 20px; }
+.exp-item { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+.exp-val { font-size: 24px; font-weight: 800; font-family: 'Courier New', monospace; }
+.exp-label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+/* Prompt Block */
+.prompt-block { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 28px; }
+.pb-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+.pb-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+.pb-actions { display: flex; gap: 8px; }
+.prompt-pre { padding: 22px; font-family: 'Courier New', JetBrains Mono, monospace; font-size: 12.5px; line-height: 1.75; color: var(--text-secondary); white-space: pre-wrap; word-break: break-word; max-height: 520px; overflow-y: auto; }
+.prompt-pre .pk { color: var(--accent); font-weight: 700; }
+.prompt-pre .pv { color: var(--text-primary); }
+.prompt-pre .ps { color: var(--blue); font-weight: 700; }
+
+/* Export Row */
+.export-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0; }
+.disclaimer { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; margin: 24px 0; }
+.disclaimer p { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+
+/* ── Landing ── */
+.landing { min-height: 100vh; display: flex; flex-direction: column; }
+.landing-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 24px; max-width: 660px; margin: 0 auto; }
+.brand-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 28px; }
+.brand-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.tagline { font-size: clamp(12px,1.8vw,15px); color: var(--text-secondary); margin: 14px 0 36px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+.landing-desc { font-size: 17px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 44px; max-width: 520px; }
+.cta-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.landing-footer { text-align: center; padding: 22px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); letter-spacing: 0.04em; }
+
+/* ── Completion ── */
+.completion { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px; }
+.comp-icon { font-size: 64px; margin-bottom: 24px; animation: compPulse 1.8s ease-in-out infinite; }
+@keyframes compPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.comp-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0; }
+.comp-item { opacity: 0; transform: translateY(10px); transition: all 0.4s var(--ease-expo); }
+.comp-item.show { opacity: 1; transform: none; }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; max-width: 480px; width: 100%; }
+.modal-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.modal-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 22px; }
+.url-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-secondary); word-break: break-all; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; } ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* ── Mobile ── */
+@media (max-width: 600px) {
+  .qscreen { padding: 90px 16px 60px; }
+  .risk-grid { grid-template-columns: repeat(2,1fr); }
+  .expectancy-row { flex-direction: column; }
+  .export-row { flex-direction: column; }
+  .opt-grid { grid-template-columns: 1fr; }
+  .seg-wrap { flex-direction: column; }
+  .cta-row { flex-direction: column; align-items: center; }
+  .sc-body, .sc-header { padding: 20px; }
+}
+
+/* ── Print ── */
+@media print {
+  #progress-bar, .export-row, .nav-row, .pb-actions { display: none !important; }
+  body { background: white; color: black; }
+  .strategy-card, .prompt-block { border: 1px solid #ddd; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar">
+  <div class="pb-row">
+    <span class="pb-brand">QuantX Strategy Builder</span>
+    <span class="pb-step" id="pb-step-text">Step 1 of 12</span>
+  </div>
+  <div class="pb-track"><div class="pb-fill" id="pb-fill" style="width:0%"></div></div>
+</div>
+
+<div id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════ */
+const S = {
+  step: 0,
+  instruments: [],
+  instrument_other: '',
+  acct_range: '',
+  acct_exact: '',
+  acct_prop: false,
+  acct_prop_size: '',
+  acct_prop_daily: '',
+  acct_prop_target: '',
+  experience: '',
+  daily_loss: '',
+  risk_per_trade: '',
+  max_trades: 3,
+  style: '',
+  sessions: [],
+  rr: 2.0,
+  win_rate: 45,
+  kelly_gate: '',
+  strategy_name: '',
+  edge_hypothesis: '',
+  validation_error: ''
+};
+
+/* ══════════════════════════════════════════════════════════════
+   HELPERS & CALCULATIONS
+══════════════════════════════════════════════════════════════ */
+const ACCT_MIDPOINTS = { under1k: 750, '1k_5k': 3000, '5k_25k': 15000, '25k_100k': 62500, '100k_250k': 175000, over250k: 300000 };
+const ACCT_LABELS = { under1k: 'Under £1,000', '1k_5k': '£1,000 to £5,000', '5k_25k': '£5,000 to £25,000', '25k_100k': '£25,000 to £100,000', '100k_250k': '£100,000 to £250,000', over250k: 'Over £250,000', prop: 'Prop Firm Account' };
+
+function getAccountSize() {
+  if (S.acct_exact) return parseFloat(S.acct_exact) || 0;
+  if (S.acct_prop && S.acct_prop_size) return parseFloat(S.acct_prop_size) || 0;
+  return ACCT_MIDPOINTS[S.acct_range] || 0;
+}
+
+function getAccountDisplay() {
+  if (S.acct_exact) return '£' + fmtNum(parseFloat(S.acct_exact));
+  if (S.acct_prop && S.acct_prop_size) return '£' + fmtNum(parseFloat(S.acct_prop_size)) + ' (Prop)';
+  return ACCT_LABELS[S.acct_range] || 'Not specified';
+}
+
+function fmtNum(n) {
+  if (!n && n !== 0) return '—';
+  return n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+}
+
+function fmtPct(n) { return (n * 100).toFixed(1) + '%'; }
+
+function calcKelly(winRatePct, rr) {
+  const w = winRatePct / 100;
+  const l = 1 - w;
+  return Math.max(0, w - (l / rr));
+}
+
+function calcExpectancy(winRatePct, rr) {
+  const w = winRatePct / 100;
+  return (w * rr) - (1 - w);
+}
+
+function kellyStatus(rptPct, winRate, rr) {
+  const kelly = calcKelly(winRate, rr);
+  const half = kelly / 2;
+  if (rptPct <= half * 100) return { label: 'WITHIN Half Kelly', cls: 'cv-green', pill: 'pill-green' };
+  if (rptPct <= kelly * 100) return { label: 'ABOVE Half Kelly', cls: 'cv-warn', pill: 'pill-gold' };
+  return { label: 'ABOVE Full Kelly', cls: 'cv-red', pill: 'pill-red' };
+}
+
+function getRiskPctPt() { const a = getAccountSize(); return a > 0 && S.risk_per_trade ? (parseFloat(S.risk_per_trade) / a * 100) : 0; }
+function getDailyLossPct() { const a = getAccountSize(); return a > 0 && S.daily_loss ? (parseFloat(S.daily_loss) / a * 100) : 0; }
+
+function getUserTZ() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch(e) { return 'Local'; }
+}
+
+function gmtToLocal(gmtHour) {
+  const d = new Date(); d.setUTCHours(gmtHour, 0, 0, 0);
+  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   VALIDATION
+══════════════════════════════════════════════════════════════ */
+function validate() {
+  const step = S.step;
+  if (step === 1 && S.instruments.length === 0) return 'Please select at least one instrument.';
+  if (step === 2 && !S.acct_range && !S.acct_prop) return 'Please select your account size range.';
+  if (step === 3 && !S.experience) return 'Please select your experience level.';
+  if (step === 4) {
+    const v = parseFloat(S.daily_loss);
+    if (!v || v <= 0) return 'Please enter your daily loss limit.';
+    const pct = getDailyLossPct();
+    if (pct > 10) return 'Daily loss limit cannot exceed 10% of your account. Please reduce it to continue.';
+  }
+  if (step === 5) {
+    const v = parseFloat(S.risk_per_trade);
+    if (!v || v <= 0) return 'Please enter your risk per trade.';
+    const pct = getRiskPctPt();
+    if (pct > 5) return 'Risk per trade cannot exceed 5% of your account. Please reduce it to continue.';
+  }
+  if (step === 7 && !S.style) return 'Please select a trading style.';
+  if (step === 8 && S.sessions.length === 0) return 'Please select at least one trading session.';
+  if (step === 9 && S.rr < 1.5) return 'Minimum R:R ratio is 1:1.5. Please adjust the slider.';
+  if (step === 12 && !S.kelly_gate) return 'Please select a Kelly gating option.';
+  if (step === 13 && !S.strategy_name.trim()) return 'Please give your strategy a name.';
+  return '';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════════════════════════════ */
+const QUESTION_STEPS = [1,2,3,4,5,6,7,8,9,11,12,13]; // step indices that count as Q1-Q12
+
+function updateProgressBar() {
+  const pb = document.getElementById('progress-bar');
+  const fill = document.getElementById('pb-fill');
+  const stepTxt = document.getElementById('pb-step-text');
+  if (S.step === 0 || S.step >= 14) { pb.classList.remove('visible'); return; }
+  pb.classList.add('visible');
+  const qIdx = QUESTION_STEPS.indexOf(S.step);
+  const qNum = qIdx >= 0 ? qIdx + 1 : (S.step === 10 ? 9 : 9);
+  const pct = Math.round((qNum / 12) * 100);
+  if (fill) fill.style.width = pct + '%';
+  if (stepTxt) {
+    if (S.step === 10) stepTxt.textContent = 'Section 4 of 4 — Kelly Criterion';
+    else stepTxt.textContent = `Step ${Math.min(qNum,12)} of 12`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RENDER HELPERS
+══════════════════════════════════════════════════════════════ */
+function navRow(backStep, nextLabel, nextAction, showSkip) {
+  return `<div class="nav-row">
+    <button class="btn btn-secondary" onclick="goStep(${backStep})">← Back</button>
+    <div style="display:flex;gap:10px;align-items:center">
+      ${showSkip ? `<button class="btn btn-ghost" onclick="goNext()">Skip</button>` : ''}
+      ${S.validation_error ? `<span style="font-size:13px;color:var(--red);max-width:220px;text-align:right">${S.validation_error}</span>` : ''}
+      <button class="btn btn-primary" onclick="${nextAction || 'goNext()'}">${nextLabel || 'Continue →'}</button>
+    </div>
+  </div>`;
+}
+
+function sectionHead(tag, title, desc) {
+  return `<div class="section-head">
+    <div class="section-tag">${tag}</div>
+    <div class="headline" style="margin-bottom:8px">${title}</div>
+    <p class="section-desc">${desc}</p>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   STEP RENDERS
+══════════════════════════════════════════════════════════════ */
+function renderLanding() {
+  // Check for URL-encoded strategy
+  const hash = window.location.hash;
+  if (hash.startsWith('#s=')) {
+    try {
+      const decoded = JSON.parse(atob(hash.slice(3)));
+      Object.assign(S, decoded);
+      S.step = 15;
+      render(); return '';
+    } catch(e) {}
+  }
+  return `<div class="landing">
+    <div class="landing-hero">
+      <div class="brand-tag"><span class="brand-dot"></span>LDU AI QuantX <span class="brand-dot"></span> 量智策略 <span class="brand-dot"></span></div>
+      <h1 class="display">QuantX Strategy<br>Builder</h1>
+      <p class="tagline">Trade like an institution. Start with a system.</p>
+      <p class="landing-desc">A guided strategy constitution builder that takes any trader from zero to a fully documented, risk-parameterised trading strategy — complete with a copy-paste Claude prompt and a publishable strategy card.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary btn-lg" onclick="startBasic()">Start Basic Path →</button>
+        <button class="btn btn-secondary btn-lg" onclick="comingSoon()">I Have a Strategy</button>
+      </div>
+      <div style="margin-top:32px;font-size:13px;color:var(--text-secondary)">12 questions &nbsp;·&nbsp; ~12 minutes &nbsp;·&nbsp; No sign-up required</div>
+    </div>
+    <div class="landing-footer">LDU AI QuantX &nbsp;|&nbsp; 量智 &nbsp;|&nbsp; Trade like an institution.</div>
+  </div>`;
+}
+
+const INSTRUMENTS = [
+  { id: 'mnq_nq', icon: '📈', title: 'Nasdaq Futures', desc: 'MNQ / NQ' },
+  { id: 'mes_es', icon: '🏛️', title: 'S&P 500 Futures', desc: 'MES / ES' },
+  { id: 'mgc_gc', icon: '🥇', title: 'Gold Futures', desc: 'MGC / GC' },
+  { id: 'mcl_cl', icon: '🛢️', title: 'Crude Oil Futures', desc: 'MCL / CL' },
+  { id: 'mbt_btc', icon: '₿', title: 'Bitcoin Futures', desc: 'MBT / BTC' },
+  { id: 'forex', icon: '💱', title: 'Forex', desc: 'Major pairs' },
+  { id: 'stocks_etf', icon: '📊', title: 'Stocks and ETFs', desc: 'Equities and funds' },
+  { id: 'crypto_spot', icon: '🔗', title: 'Crypto Spot', desc: 'Spot cryptocurrency' },
+  { id: 'other', icon: '✏️', title: 'Other', desc: 'Custom instrument' },
+];
+
+function renderQ1() {
+  const opts = INSTRUMENTS.map(i => `
+    <div class="opt-card ${S.instruments.includes(i.id) ? 'selected' : ''}" onclick="toggleInstrument('${i.id}')">
+      <div class="opt-icon">${i.icon}</div>
+      <div class="opt-body"><div class="opt-title">${i.title}</div><div class="opt-desc">${i.desc}</div></div>
+      <div class="opt-check"></div>
+    </div>`).join('');
+  const otherInput = S.instruments.includes('other') ? `
+    <div class="input-group" style="margin-top:8px">
+      <div class="input-label">Describe your instrument</div>
+      <input type="text" value="${esc(S.instrument_other)}" placeholder="e.g. DAX Futures, FTSE 100..." oninput="S.instrument_other=this.value" maxlength="80">
+    </div>` : '';
+  return `<div class="qscreen">
+    ${sectionHead('Section 1 of 4', 'Instrument and Account Foundation', '3 questions · ~2 minutes')}
+    <div class="q-number">Question 1 of 12</div>
+    <div class="q-label">What do you want to trade?</div>
+    <p class="helper">You can select more than one. Most systematic traders focus on 1 to 3 instruments when starting out.</p>
+    <div class="opt-grid">${opts}</div>
+    ${otherInput}
+    ${S.instruments.length > 0 ? `<div class="alert alert-ok"><span class="alert-icon">✓</span><p><strong>${S.instruments.length} instrument${S.instruments.length > 1 ? 's' : ''} selected.</strong> You can continue or add more.</p></div>` : ''}
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(0, 'Continue →')}
+  </div>`;
+}
+
+const ACCT_RANGES = [
+  { id: 'under1k', label: 'Under £1,000' }, { id: '1k_5k', label: '£1,000 to £5,000' },
+  { id: '5k_25k', label: '£5,000 to £25,000' }, { id: '25k_100k', label: '£25,000 to £100,000' },
+  { id: '100k_250k', label: '£100,000 to £250,000' }, { id: 'over250k', label: 'Over £250,000' },
+];
+
+function renderQ2() {
+  const segs = ACCT_RANGES.map(r => `<button class="seg-btn ${S.acct_range === r.id && !S.acct_prop ? 'active' : ''}" onclick="setAcctRange('${r.id}')">${r.label}</button>`).join('');
+  const propSub = S.acct_prop ? `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px">
+      <div class="input-group" style="margin:0"><div class="input-label">Prop account size (£)</div><input type="number" value="${esc(S.acct_prop_size)}" placeholder="150000" oninput="S.acct_prop_size=this.value;reRenderCalcs()"></div>
+      <div class="input-group" style="margin:0"><div class="input-label">Daily loss limit (£)</div><input type="number" value="${esc(S.acct_prop_daily)}" placeholder="3000" oninput="S.acct_prop_daily=this.value"></div>
+      <div class="input-group" style="margin:0"><div class="input-label">Profit target (£)</div><input type="number" value="${esc(S.acct_prop_target)}" placeholder="9000" oninput="S.acct_prop_target=this.value"></div>
+    </div>` : '';
+  return `<div class="qscreen">
+    <div class="q-number">Question 2 of 12</div>
+    <div class="q-label">What is your trading account size?</div>
+    <p class="helper">Used to calculate position sizing and daily risk limits. This stays in your strategy document only.</p>
+    <div class="seg-wrap">${segs}</div>
+    <div style="margin:8px 0 16px">
+      <div class="input-label">Or enter exact amount (optional)</div>
+      <input type="number" value="${esc(S.acct_exact)}" placeholder="e.g. 10000" oninput="S.acct_exact=this.value;S.acct_range=S.acct_exact?'':S.acct_range;reRenderCalcs()" style="max-width:260px">
+    </div>
+    <div style="margin-top:16px">
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;color:var(--text-secondary)">
+        <input type="checkbox" ${S.acct_prop ? 'checked' : ''} onchange="S.acct_prop=this.checked;S.acct_range=this.checked?'prop':S.acct_range;render()" style="width:18px;height:18px;accent-color:var(--accent)">
+        This is a prop firm funded account
+      </label>
+    </div>
+    ${propSub}
+    ${S.validation_error ? `<div class="alert alert-warn" style="margin-top:16px"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(1)}
+  </div>`;
+}
+
+const EXPERIENCE_OPTS = [
+  { id: 'beginner', icon: '🌱', title: 'Complete beginner', desc: 'I have never placed a trade' },
+  { id: 'learning', icon: '📚', title: 'Learning', desc: 'I have traded but have no consistent system' },
+  { id: 'intermediate', icon: '⚡', title: 'Intermediate', desc: 'I have a system but it is not written down' },
+  { id: 'experienced', icon: '🎯', title: 'Experienced', desc: 'I trade systematically and want to automate' },
+];
+
+function renderQ3() {
+  const opts = EXPERIENCE_OPTS.map(o => `
+    <div class="opt-card ${S.experience === o.id ? 'selected' : ''}" onclick="S.experience='${o.id}';render()">
+      <div class="opt-icon">${o.icon}</div>
+      <div class="opt-body"><div class="opt-title">${o.title}</div><div class="opt-desc">${o.desc}</div></div>
+      <div class="opt-radio"></div>
+    </div>`).join('');
+  return `<div class="qscreen">
+    <div class="q-number">Question 3 of 12</div>
+    <div class="q-label">How would you describe your trading experience?</div>
+    <p class="helper">Your answer adjusts the language and guidance throughout the rest of the form.</p>
+    <div class="opt-grid">${opts}</div>
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(2)}
+  </div>`;
+}
+
+function renderQ4() {
+  const acctSize = getAccountSize();
+  const dailyLoss = parseFloat(S.daily_loss) || 0;
+  const pct = acctSize > 0 ? (dailyLoss / acctSize * 100) : 0;
+  const maxTrades = S.risk_per_trade > 0 ? Math.floor(dailyLoss / parseFloat(S.risk_per_trade)) : null;
+
+  let alertHtml = '';
+  if (pct > 10 && dailyLoss) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">🚫</span><p><strong>Hard limit reached.</strong> Your daily loss of <strong>£${fmtNum(dailyLoss)}</strong> represents <strong>${pct.toFixed(1)}%</strong> of your account. The maximum allowed is 10%. Please reduce it to continue.</p></div>`;
+  else if (pct > 5 && dailyLoss) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p><strong>Above recommended level.</strong> £${fmtNum(dailyLoss)} is ${pct.toFixed(1)}% of your account. Professional prop traders typically limit daily losses to 2 to 3%. Above 5% significantly increases risk of account destruction.</p></div>`;
+  else if (pct > 0 && pct <= 5) alertHtml = `<div class="alert alert-ok"><span class="alert-icon">✓</span><p>Your daily loss limit of <strong>£${fmtNum(dailyLoss)}</strong> is <strong>${pct.toFixed(1)}%</strong> of your account — within the recommended range.</p></div>`;
+
+  const begHelp = (S.experience === 'beginner' || S.experience === 'learning') ? `<div class="alert alert-info" style="margin-bottom:16px"><p>In plain terms: if you started the day with ${acctSize ? '£' + fmtNum(acctSize) : 'your account balance'}, at what loss would you close the platform and walk away? £${acctSize ? fmtNum(acctSize * 0.02) : '200'}? £${acctSize ? fmtNum(acctSize * 0.05) : '500'}?</p></div>` : '';
+
+  return `<div class="qscreen">
+    ${sectionHead('Section 2 of 4', 'Risk Foundation', '3 questions · ~3 minutes')}
+    <div class="q-number">Question 4 of 12</div>
+    <div class="q-label">What is the maximum you will allow yourself to lose in one trading day before stopping completely?</div>
+    ${begHelp}
+    <p class="helper">Once you hit this number, you close the platform and do not trade again until the next session. This is your hardest rule.</p>
+    <div class="input-group">
+      <div class="input-label">Daily loss limit (£)</div>
+      <input type="number" id="q4-input" value="${esc(S.daily_loss)}" placeholder="e.g. 500" min="1" oninput="S.daily_loss=this.value;updateQ4Calcs()">
+    </div>
+    <div class="calc-box" id="q4-calcs">
+      <div class="calc-row"><span class="calc-key">Account size</span><span class="calc-val cv-accent">${acctSize ? '£' + fmtNum(acctSize) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">Daily loss limit</span><span class="calc-val cv-accent">${dailyLoss ? '£' + fmtNum(dailyLoss) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">As % of account</span><span class="calc-val ${pct > 5 ? 'cv-red' : pct > 2 ? 'cv-warn' : 'cv-green'}">${pct > 0 ? pct.toFixed(1) + '%' : '—'}</span></div>
+      ${maxTrades !== null ? `<div class="calc-row"><span class="calc-key">Full losers before daily stop</span><span class="calc-val cv-accent">${maxTrades}</span></div>` : ''}
+    </div>
+    ${alertHtml}
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(3)}
+  </div>`;
+}
+
+function renderQ5() {
+  const acctSize = getAccountSize();
+  const rpt = parseFloat(S.risk_per_trade) || 0;
+  const dl = parseFloat(S.daily_loss) || 0;
+  const pct = acctSize > 0 ? (rpt / acctSize * 100) : 0;
+  const maxTrades = dl > 0 && rpt > 0 ? Math.floor(dl / rpt) : null;
+  const kellyPct = calcKelly(S.win_rate, S.rr) * 100;
+  const halfKellyPct = kellyPct / 2;
+
+  let alertHtml = '';
+  if (pct > 5 && rpt) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">🚫</span><p><strong>Hard limit reached.</strong> £${fmtNum(rpt)} represents ${pct.toFixed(1)}% per trade. Maximum allowed is 5%. Please reduce it to continue.</p></div>`;
+  else if (pct > 2 && rpt) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p><strong>Above recommended level.</strong> ${pct.toFixed(1)}% per trade. Most professional traders risk 0.5 to 2%. High risk per trade accelerates account drawdown during losing streaks.</p></div>`;
+  else if (pct > 0 && pct <= 2) alertHtml = `<div class="alert alert-ok"><span class="alert-icon">✓</span><p>Risking <strong>${pct.toFixed(1)}%</strong> per trade is within the professional recommended range.</p></div>`;
+
+  const begHelp = (S.experience === 'beginner' || S.experience === 'learning') ? `<div class="alert alert-info" style="margin-bottom:16px"><p>This is how much you are prepared to lose if one trade goes completely wrong. Most professional traders risk between 0.5% and 2% of their account per trade.</p></div>` : '';
+
+  return `<div class="qscreen">
+    <div class="q-number">Question 5 of 12</div>
+    <div class="q-label">What is the maximum you will risk on a single trade?</div>
+    ${begHelp}
+    <p class="helper">If your stop loss is hit on this trade, this is exactly how much you lose. Set it low enough that a string of losses does not destroy your account.</p>
+    <div class="input-group">
+      <div class="input-label">Risk per trade (£)</div>
+      <input type="number" id="q5-input" value="${esc(S.risk_per_trade)}" placeholder="e.g. 100" min="1" oninput="S.risk_per_trade=this.value;updateQ5Calcs()">
+    </div>
+    <div class="calc-box" id="q5-calcs">
+      <div class="calc-row"><span class="calc-key">Risk per trade</span><span class="calc-val cv-accent">${rpt ? '£' + fmtNum(rpt) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">As % of account</span><span class="calc-val ${pct > 2 ? 'cv-warn' : 'cv-green'}">${pct > 0 ? pct.toFixed(1) + '%' : '—'}</span></div>
+      ${maxTrades !== null ? `<div class="calc-row"><span class="calc-key">Max losses before daily stop</span><span class="calc-val cv-accent">${maxTrades} trades</span></div>` : ''}
+      <div class="calc-row"><span class="calc-key">Half Kelly estimate (45% WR, 2:1 RR)</span><span class="calc-val cv-accent">${halfKellyPct.toFixed(1)}%${acctSize ? ' · £' + fmtNum(acctSize * halfKellyPct / 100) : ''}</span></div>
+    </div>
+    ${alertHtml}
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(4)}
+  </div>`;
+}
+
+function renderQ6() {
+  const rpt = parseFloat(S.risk_per_trade) || 0;
+  const dl = parseFloat(S.daily_loss) || 0;
+  const maxExposure = S.max_trades * rpt;
+  const coveragePct = dl > 0 ? (maxExposure / dl * 100) : 0;
+
+  let alertHtml = '';
+  if (coveragePct >= 100 && dl && rpt) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">🚫</span><p><strong>Risk conflict.</strong> ${S.max_trades} trades at £${fmtNum(rpt)} each totals £${fmtNum(maxExposure)}, which equals or exceeds your £${fmtNum(dl)} daily limit in one round of losses. Reduce max trades or risk per trade.</p></div>`;
+  else if (coveragePct > 80 && dl && rpt) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p><strong>Tight margin.</strong> ${S.max_trades} trades at £${fmtNum(rpt)} = £${fmtNum(maxExposure)} total exposure (${coveragePct.toFixed(0)}% of your daily limit). Consider reducing to leave a buffer.</p></div>`;
+  else if (coveragePct > 0) alertHtml = `<div class="alert alert-ok"><span class="alert-icon">✓</span><p>Your max daily exposure is £${fmtNum(maxExposure)} (${coveragePct.toFixed(0)}% of daily limit). You have a healthy buffer remaining.</p></div>`;
+
+  return `<div class="qscreen">
+    <div class="q-number">Question 6 of 12</div>
+    <div class="q-label">How many trades will you allow yourself to take in a single day?</div>
+    <p class="helper">Overtrading is one of the most common causes of account losses. Professional traders often take 1 to 3 high-quality setups per day rather than 10 to 15 marginal ones.</p>
+    <div style="margin:28px 0">
+      <div class="stepper">
+        <button class="step-btn" onclick="if(S.max_trades>1){S.max_trades--;render()}">−</button>
+        <div class="step-val" id="q6-val">${S.max_trades}</div>
+        <button class="step-btn" onclick="if(S.max_trades<20){S.max_trades++;render()}">+</button>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:var(--text-secondary)">Maximum ${S.max_trades} trade${S.max_trades > 1 ? 's' : ''} per day</div>
+    </div>
+    <div class="calc-box">
+      <div class="calc-row"><span class="calc-key">Max trades per day</span><span class="calc-val cv-accent">${S.max_trades}</span></div>
+      <div class="calc-row"><span class="calc-key">Risk per trade</span><span class="calc-val cv-accent">${rpt ? '£' + fmtNum(rpt) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">Max daily exposure</span><span class="calc-val ${coveragePct > 80 ? 'cv-warn' : 'cv-green'}">${maxExposure ? '£' + fmtNum(maxExposure) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">Daily limit used</span><span class="calc-val ${coveragePct > 80 ? 'cv-warn' : 'cv-green'}">${coveragePct > 0 ? coveragePct.toFixed(0) + '%' : '—'}</span></div>
+    </div>
+    ${alertHtml}
+    ${navRow(5)}
+  </div>`;
+}
+
+const STYLES = [
+  { id: 'momentum', icon: '⚡', title: 'Momentum Trader', desc: 'Trade in the direction of strong moves. Buy breakouts, sell breakdowns. Hold for minutes to hours.' },
+  { id: 'mean_reversion', icon: '🔄', title: 'Mean Reversion Trader', desc: 'Fade extended moves back to average. Buy when price is too low, sell when too high.' },
+  { id: 'trend_follower', icon: '📊', title: 'Trend Follower', desc: 'Identify the big trend and ride it. Hold positions for hours to days.' },
+  { id: 'news_event', icon: '📰', title: 'News and Event Trader', desc: 'Trade around key economic events and earnings.' },
+  { id: 'orb', icon: '🕐', title: 'Opening Range Breakout', desc: 'Trade the first 15 to 30 minutes of the session when volatility is highest.' },
+  { id: 'unsure', icon: '🎯', title: 'Not Sure Yet', desc: 'Show me all options in my output.' },
+];
+
+function renderQ7() {
+  const opts = STYLES.map(s => `
+    <div class="opt-card opt-grid-2 ${S.style === s.id ? 'selected' : ''}" onclick="S.style='${s.id}';render()">
+      <div class="opt-icon">${s.icon}</div>
+      <div class="opt-body"><div class="opt-title">${s.title}</div><div class="opt-desc">${s.desc}</div></div>
+      <div class="opt-radio"></div>
+    </div>`).join('');
+  return `<div class="qscreen">
+    ${sectionHead('Section 3 of 4', 'Strategy Style and Edge', '3 questions · ~3 minutes')}
+    <div class="q-number">Question 7 of 12</div>
+    <div class="q-label">Which of these best describes how you want to trade?</div>
+    <p class="helper">Most professional systems combine elements of more than one style. Choose the one that feels most natural to you first.</p>
+    <div class="opt-grid opt-grid-2">${opts}</div>
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(6)}
+  </div>`;
+}
+
+const SESSIONS = [
+  { id: 'asian', label: 'Asian Session', gmt: '00:00–07:00 GMT' },
+  { id: 'london_open', label: 'London Open', gmt: '07:00–10:00 GMT' },
+  { id: 'overlap', label: 'London and New York Overlap', gmt: '13:00–16:00 GMT' },
+  { id: 'ny_open', label: 'New York Open', gmt: '13:00–17:00 GMT' },
+  { id: 'ny_close', label: 'New York Close', gmt: '19:00–22:00 GMT' },
+  { id: 'automated', label: '24 Hour Automated', gmt: 'Bot runs without me' },
+];
+
+function renderQ8() {
+  const tz = getUserTZ();
+  const opts = SESSIONS.map(s => {
+    let local = '';
+    if (s.id === 'asian') local = gmtToLocal(0) + '–' + gmtToLocal(7);
+    else if (s.id === 'london_open') local = gmtToLocal(7) + '–' + gmtToLocal(10);
+    else if (s.id === 'overlap') local = gmtToLocal(13) + '–' + gmtToLocal(16);
+    else if (s.id === 'ny_open') local = gmtToLocal(13) + '–' + gmtToLocal(17);
+    else if (s.id === 'ny_close') local = gmtToLocal(19) + '–' + gmtToLocal(22);
+    return `<div class="opt-card ${S.sessions.includes(s.id) ? 'selected' : ''}" onclick="toggleSession('${s.id}')">
+      <div class="opt-body">
+        <div class="opt-title">${s.label}</div>
+        <div class="opt-desc">${s.gmt}${local ? ' · ' + local + ' (local)' : ''}</div>
+      </div>
+      <div class="opt-check"></div>
+    </div>`;
+  }).join('');
+
+  return `<div class="qscreen">
+    <div class="q-number">Question 8 of 12</div>
+    <div class="q-label">When do you want to trade?</div>
+    <p class="helper">Times shown in your local timezone (${tz}) alongside GMT. For beginners, focusing on one 2 to 3 hour window is strongly recommended. The London and New York overlap is the highest-volume period for most instruments.</p>
+    <div class="opt-grid">${opts}</div>
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(7)}
+  </div>`;
+}
+
+function renderQ9() {
+  const rr = S.rr;
+  const rows = [40, 50, 60].map(wr => {
+    const exp = calcExpectancy(wr, rr);
+    const cls = exp > 0 ? 'pos' : 'neg';
+    const highlight = (S.experience !== 'beginner' && wr === 50) ? 'highlight' : '';
+    return `<tr class="${cls} ${highlight}"><td>${wr}%</td><td>${rr}:1</td><td>${exp > 0 ? '+' : ''}${exp.toFixed(3)}</td><td>${exp > 0 ? '✓ Positive' : '✗ Negative'}</td></tr>`;
+  }).join('');
+
+  let styleRec = '';
+  if (S.style === 'momentum') styleRec = 'Momentum strategies typically target 1:2 to 1:3 R:R.';
+  else if (S.style === 'mean_reversion') styleRec = 'Mean reversion strategies typically target 1:1.5 to 1:2 R:R.';
+  else if (S.style === 'trend_follower') styleRec = 'Trend following strategies often aim for 1:3 or higher R:R.';
+  else if (S.style === 'orb') styleRec = 'Opening range breakout strategies typically target 1:2 to 1:2.5 R:R.';
+
+  let alertHtml = '';
+  if (rr < 1.5) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">🚫</span><p><strong>Minimum 1:1.5 required.</strong> Below this R:R it becomes very difficult to achieve positive expectancy with a realistic win rate.</p></div>`;
+  else if (rr < 2) alertHtml = `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>A ${rr}:1 R:R is possible but leaves little margin. QuantX recommends a minimum of 1:2 for most strategies.</p></div>`;
+
+  return `<div class="qscreen">
+    <div class="q-number">Question 9 of 12</div>
+    <div class="q-label">For every £1 you risk, what is the minimum reward you want to target?</div>
+    <p class="helper">A 1:2 R:R means your target must be twice as far from entry as your stop loss. This means even if you only win 40% of your trades, you can still be profitable over time.</p>
+    <div style="margin:28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:14px;color:var(--text-secondary)">Target R:R</span>
+        <span style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;color:var(--accent)">${rr.toFixed(1)}:1</span>
+      </div>
+      <input type="range" min="1" max="5" step="0.5" value="${rr}" oninput="S.rr=parseFloat(this.value);updateQ9Calcs()">
+      <div class="slider-row"><span>1:1</span><span>2:1</span><span>3:1</span><span>4:1</span><span>5:1</span></div>
+    </div>
+    <div id="q9-calcs">
+      <table class="payoff-tbl">
+        <thead><tr><th>Win Rate</th><th>R:R</th><th>Expectancy per £1</th><th>Result</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${alertHtml}
+    ${styleRec ? `<div class="alert alert-info"><p>${styleRec}</p></div>` : ''}
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(8)}
+  </div>`;
+}
+
+function renderKellyCard() {
+  return `<div class="qscreen">
+    ${sectionHead('Section 4 of 4', 'Kelly Criterion', '3 questions · ~4 minutes')}
+    <div class="kelly-edu">
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:16px">What is the Kelly Criterion?</h2>
+      <p style="font-size:15px;color:var(--text-secondary);line-height:1.75;margin-bottom:18px">Imagine you are flipping a coin that lands heads 60% of the time. How much of your money should you bet on each flip to grow your account as fast as possible without going broke?</p>
+      <p style="font-size:15px;color:var(--text-secondary);line-height:1.75;margin-bottom:18px">The Kelly Criterion is the mathematical answer. It tells you the exact percentage of your account to risk on each trade based on two things: how often you win and how much you win compared to how much you lose.</p>
+      <div class="formula-box">
+        <div class="f-label">The Formula</div>
+        <div class="f-line">Kelly % = Win Rate − (Loss Rate ÷ Reward:Risk Ratio)</div>
+        <br>
+        <div class="f-label">Example — 55% win rate, 1:2 R:R</div>
+        <div class="f-line">Kelly % = 0.55 − (0.45 ÷ 2)</div>
+        <div class="f-line">Kelly % = 0.55 − 0.225</div>
+        <div class="f-result">Kelly % = 32.5% per trade</div>
+        <br>
+        <div class="f-label">Half Kelly (recommended)</div>
+        <div class="f-result">Half Kelly = 16.25% per trade</div>
+      </div>
+      <p style="font-size:15px;color:var(--text-secondary);line-height:1.75;margin-bottom:16px">Professional traders almost always use <strong style="color:var(--text-primary)">Half Kelly</strong> because the formula assumes perfect conditions and real markets are messier. In practice, most professional traders cap risk at 1 to 2% per trade regardless of what Kelly says.</p>
+      <div class="alert alert-info">
+        <p>QuantX Strategy Builder uses Kelly as a gating check. If your proposed risk per trade is significantly above the Kelly recommendation for your stated win rate, your strategy will flag this as a risk warning.</p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goStep(9)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(11)">I Understand — Continue →</button>
+    </div>
+  </div>`;
+}
+
+function renderQ10() {
+  const wr = S.win_rate;
+  const rr = S.rr;
+  const rptPct = getRiskPctPt();
+  const kelly = calcKelly(wr, rr);
+  const halfKelly = kelly / 2;
+  const acctSize = getAccountSize();
+  const ks = kellyStatus(rptPct, wr, rr);
+
+  const kellyAmt = acctSize ? '£' + fmtNum(acctSize * kelly) : '';
+  const halfKellyAmt = acctSize ? '£' + fmtNum(acctSize * halfKelly) : '';
+
+  const rows = [40,45,50,55,60,65].map(w => {
+    const k = calcKelly(w, rr);
+    const hk = k / 2;
+    return `<tr><td>${w}%</td><td class="${k > 0 ? '' : 'neg'}">${(k*100).toFixed(1)}%</td><td class="${hk > 0 ? '' : 'neg'}">${(hk*100).toFixed(1)}%</td></tr>`;
+  }).join('');
+
+  return `<div class="qscreen">
+    <div class="q-number">Question 10 of 12</div>
+    <div class="q-label">Based on your trading history, what is your estimated win rate?</div>
+    <p class="helper">${S.experience === 'beginner' || S.experience === 'learning' ? 'If you have no history, start with 45% as a conservative estimate. Most new systematic strategies achieve 40 to 55% win rates.' : 'Enter your historical win rate from backtesting or live trading. This calibrates your Kelly position sizing.'}</p>
+    <div style="margin:28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:14px;color:var(--text-secondary)">Estimated win rate</span>
+        <span style="font-size:32px;font-weight:800;font-family:'Courier New',monospace;color:var(--accent)">${wr}%</span>
+      </div>
+      <input type="range" min="20" max="80" step="5" value="${wr}" oninput="S.win_rate=parseInt(this.value);updateQ10Calcs()">
+      <div class="slider-row"><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div>
+    </div>
+    <div class="calc-box" id="q10-calcs">
+      <div class="calc-row"><span class="calc-key">Win rate</span><span class="calc-val cv-accent">${wr}%</span></div>
+      <div class="calc-row"><span class="calc-key">Target R:R</span><span class="calc-val cv-accent">${rr}:1</span></div>
+      <div class="calc-row"><span class="calc-key">Full Kelly</span><span class="calc-val cv-accent">${(kelly*100).toFixed(1)}%${kellyAmt ? ' · ' + kellyAmt : ''}</span></div>
+      <div class="calc-row"><span class="calc-key">Half Kelly (recommended)</span><span class="calc-val cv-green">${(halfKelly*100).toFixed(1)}%${halfKellyAmt ? ' · ' + halfKellyAmt : ''}</span></div>
+      <div class="calc-row"><span class="calc-key">Your risk per trade</span><span class="calc-val ${ks.cls}">${rptPct > 0 ? rptPct.toFixed(1) + '%' : '—'} · ${ks.label}</span></div>
+    </div>
+    <div style="margin-top:16px">
+      <table class="payoff-tbl">
+        <thead><tr><th>Win Rate</th><th>Full Kelly</th><th>Half Kelly</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${navRow(10)}
+  </div>`;
+}
+
+const KELLY_GATES = [
+  { id: 'conservative', icon: '🛡️', title: 'Conservative', desc: 'Risk no more than Half Kelly per trade. Recommended for beginners.' },
+  { id: 'standard', icon: '⚖️', title: 'Standard', desc: 'Risk up to Full Kelly per trade. For experienced traders with a verified edge.' },
+  { id: 'fixed', icon: '🔒', title: 'Fixed', desc: 'Ignore Kelly and use my fixed risk percentage from Question 5. I understand the risks.' },
+  { id: 'dynamic', icon: '🔬', title: 'Dynamic', desc: 'Adjust position size based on current win rate in real time. Advanced feature.' },
+];
+
+function renderQ11() {
+  const opts = KELLY_GATES.map(g => `
+    <div class="opt-card ${S.kelly_gate === g.id ? 'selected' : ''}" onclick="S.kelly_gate='${g.id}';render()">
+      <div class="opt-icon">${g.icon}</div>
+      <div class="opt-body"><div class="opt-title">${g.title}</div><div class="opt-desc">${g.desc}</div></div>
+      <div class="opt-radio"></div>
+    </div>`).join('');
+  return `<div class="qscreen">
+    <div class="q-number">Question 11 of 12</div>
+    <div class="q-label">How do you want Kelly to gate your strategy?</div>
+    <p class="helper">QuantX recommends Half Kelly for all traders until they have a minimum of 100 live trades to validate their edge.</p>
+    <div class="opt-grid">${opts}</div>
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    ${navRow(11)}
+  </div>`;
+}
+
+function renderQ12() {
+  const nameLen = (S.strategy_name || '').length;
+  const edgeLen = (S.edge_hypothesis || '').length;
+  return `<div class="qscreen">
+    <div class="q-number">Question 12 of 12</div>
+    <div class="q-label">Give your strategy a name and describe your edge in one sentence.</div>
+    <p class="helper">If you cannot complete the edge sentence, you do not yet have a clearly defined edge. That is fine. Write your best guess for now — your output will help you refine it.</p>
+    <div class="input-group">
+      <div class="input-label">Strategy Name (max 50 characters)</div>
+      <input type="text" value="${esc(S.strategy_name)}" placeholder="e.g. MNQ London Open Momentum" maxlength="50" oninput="S.strategy_name=this.value;document.getElementById('name-count').textContent=this.value.length+'/50'">
+      <div class="char-count"><span id="name-count">${nameLen}/50</span></div>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Your Edge Hypothesis (max 200 characters)</div>
+      <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px">Complete this sentence: <em style="color:var(--accent)">"I believe I have an edge because..."</em></div>
+      <textarea maxlength="200" placeholder="...MNQ tends to trend strongly in the first 30 minutes of the New York open after a clear overnight directional bias." oninput="S.edge_hypothesis=this.value;document.getElementById('edge-count').textContent=this.value.length+'/200'">${esc(S.edge_hypothesis)}</textarea>
+      <div class="char-count"><span id="edge-count">${edgeLen}/200</span></div>
+    </div>
+    ${S.validation_error ? `<div class="alert alert-warn"><span class="alert-icon">⚠</span><p>${S.validation_error}</p></div>` : ''}
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goStep(12)">← Back</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="S.edge_hypothesis='';goNext()">Skip Edge</button>
+        <button class="btn btn-primary btn-lg" onclick="goNext()">Build My Strategy →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCompletion() {
+  const instruments = S.instruments.map(id => {
+    const inst = INSTRUMENTS.find(i => i.id === id);
+    return inst ? inst.title : id;
+  });
+  return `<div class="completion">
+    <div class="comp-icon">⚡</div>
+    <h2 class="headline" style="margin-bottom:8px">Building your strategy...</h2>
+    <p style="color:var(--text-secondary);font-size:16px;margin-bottom:28px">Assembling your strategy document</p>
+    <div class="comp-pills" id="comp-pills">
+      <div class="comp-item" id="ci-name"><span class="pill pill-gold" style="font-size:16px;padding:8px 20px">${esc(S.strategy_name) || 'My Strategy'}</span></div>
+      ${instruments.map((inst, i) => `<div class="comp-item" id="ci-inst-${i}"><span class="pill pill-blue">${inst}</span></div>`).join('')}
+      <div class="comp-item" id="ci-rr"><span class="pill pill-purple">R:R ${S.rr}:1</span></div>
+      <div class="comp-item" id="ci-kelly"><span class="pill pill-green">Kelly — ${S.kelly_gate}</span></div>
+    </div>
+    ${S.edge_hypothesis ? `<div class="comp-item" id="ci-edge" style="max-width:520px;margin:16px auto 0;opacity:0;transition:opacity 0.5s 1.5s"><div class="edge-box">"I believe I have an edge because ${esc(S.edge_hypothesis)}"</div></div>` : ''}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   OUTPUT PAGE
+══════════════════════════════════════════════════════════════ */
+function getInstrumentLabel(id) {
+  if (id === 'other') return S.instrument_other || 'Other';
+  const inst = INSTRUMENTS.find(i => i.id === id);
+  return inst ? inst.title : id;
+}
+
+function getStyleLabel(id) {
+  const s = STYLES.find(s => s.id === id);
+  return s ? s.title : id;
+}
+
+function getSessionLabels() {
+  return S.sessions.map(id => {
+    const s = SESSIONS.find(s => s.id === id);
+    return s ? s.label : id;
+  });
+}
+
+function getKellyGateLabel(id) {
+  const g = KELLY_GATES.find(g => g.id === id);
+  return g ? g.title : id;
+}
+
+function getKellyCalculation() {
+  const kelly = calcKelly(S.win_rate, S.rr);
+  const halfKelly = kelly / 2;
+  const rptPct = getRiskPctPt();
+  const ks = kellyStatus(rptPct, S.win_rate, S.rr);
+  return { kelly: (kelly * 100).toFixed(1), halfKelly: (halfKelly * 100).toFixed(1), status: ks };
+}
+
+function generateClaudePrompt() {
+  const instruments = S.instruments.map(getInstrumentLabel).join(', ');
+  const sessions = getSessionLabels().join(', ');
+  const acctDisplay = getAccountDisplay();
+  const dl = S.daily_loss ? '£' + fmtNum(parseFloat(S.daily_loss)) : 'Not specified';
+  const rpt = S.risk_per_trade ? '£' + fmtNum(parseFloat(S.risk_per_trade)) : 'Not specified';
+  const kc = getKellyCalculation();
+  const edge = S.edge_hypothesis ? `I believe I have an edge because ${S.edge_hypothesis}` : 'Edge hypothesis not specified';
+  const minWR = ((1 / (1 + S.rr)) * 100).toFixed(1);
+
+  return `You are a quantitative trading strategy architect. Build me a complete trading bot system for the following strategy specification.
+
+STRATEGY NAME: ${S.strategy_name || 'My QuantX Strategy'}
+
+INSTRUMENT: ${instruments}
+ACCOUNT SIZE: ${acctDisplay}
+TRADING STYLE: ${getStyleLabel(S.style)}
+SESSION: ${sessions}
+PRIMARY TIMEFRAME: ${S.style === 'momentum' || S.style === 'orb' ? '1min to 5min execution, 15min context' : S.style === 'trend_follower' ? '15min to 1hr execution, 4hr context' : '5min to 15min execution, 1hr context'}
+
+RISK RULES — THESE ARE ABSOLUTE AND NEVER OVERRIDDEN:
+Daily loss limit: ${dl} — stop all trading if hit
+Maximum risk per trade: ${rpt} (${getRiskPctPt() > 0 ? getRiskPctPt().toFixed(1) + '% of account' : 'see account size'})
+Maximum trades per day: ${S.max_trades}
+Minimum R:R ratio: ${S.rr}:1
+Kelly gating: ${getKellyGateLabel(S.kelly_gate)} — Full Kelly ${kc.kelly}%, Half Kelly ${kc.halfKelly}%
+Kelly status: ${kc.status.label}
+
+EDGE HYPOTHESIS:
+${edge}
+
+ENTRY CONDITIONS:
+Primary signal: ${S.style === 'momentum' ? 'Strong directional move with volume confirmation, breakout of prior session high/low' : S.style === 'mean_reversion' ? 'Price extended beyond 2 standard deviations from VWAP or EMA, reversal candlestick confirmation' : S.style === 'trend_follower' ? 'Price above/below key moving average with trend confirmation on higher timeframe' : S.style === 'orb' ? 'Breakout of opening range high/low within first 30 minutes of session' : S.style === 'news_event' ? 'Initial move following major economic release, direction confirmation after volatility settles' : 'Confirmed entry signal matching selected trading style'}
+Filter conditions: Trend alignment on higher timeframe, Volume above 20-period average, No major news within 30 minutes
+Confirmation: Candle close beyond key level, volume spike on entry bar
+
+EXIT RULES:
+Stop loss: Structure-based (swing high or low) with ${S.rr}:1 minimum R:R enforced
+Profit target: Fixed R:R multiple of ${S.rr}:1 from entry
+Partial exits: Consider taking 50% off at 1:1 R:R and running remainder to target
+
+PERFORMANCE BENCHMARKS:
+Minimum win rate for positive expectancy: ${minWR}% (at ${S.rr}:1 R:R)
+Your stated win rate: ${S.win_rate}%
+Expectancy per £1 risked: ${calcExpectancy(S.win_rate, S.rr) > 0 ? '+' : ''}${calcExpectancy(S.win_rate, S.rr).toFixed(3)}
+Minimum profit factor: 1.5
+Maximum drawdown before strategy pause: 10% from peak equity
+
+Please produce:
+1. A complete system prompt for a trading intelligence agent that follows these exact rules
+2. A pre-trade checklist this strategy must pass before every entry
+3. A post-trade journal template specific to this strategy
+4. The five most important questions to answer before live trading this strategy
+5. PineScript code for a TradingView indicator that visualises the entry and exit conditions
+
+Format each section clearly. Never override the risk rules. Always show R:R calculation before recommending entry. Flag immediately if the daily loss limit is within 20% of being hit.`;
+}
+
+function renderOutput() {
+  const instruments = S.instruments.map(getInstrumentLabel);
+  const sessions = getSessionLabels();
+  const kc = getKellyCalculation();
+  const exp = calcExpectancy(S.win_rate, S.rr);
+  const expPer100 = parseFloat(S.risk_per_trade) > 0 ? (exp * parseFloat(S.risk_per_trade) * 100) : null;
+  const acctSize = getAccountSize();
+  const prompt = generateClaudePrompt();
+
+  const instrPills = instruments.map(i => `<span class="pill pill-gold">${i}</span>`).join('');
+  const sessPills = sessions.map(s => `<span class="pill pill-blue">${s}</span>`).join('');
+
+  const kellyPillCls = kc.status.pill;
+
+  return `<div class="output-page" id="output-page">
+    <div class="output-header">
+      <div class="brand-tag" style="justify-content:center">LDU AI QuantX &nbsp;|&nbsp; 量智策略</div>
+      <h1 class="display" style="margin:16px 0 8px">Strategy Built.</h1>
+      <p style="color:var(--text-secondary);font-size:17px">Your strategy document is ready. Download, copy, or share below.</p>
+    </div>
+
+    <!-- MODULE 1: STRATEGY OVERVIEW -->
+    <div class="module-label">Module 1 — Strategy Overview</div>
+    <div class="strategy-card">
+      <div class="sc-header">
+        <div class="sc-name">${esc(S.strategy_name) || 'My QuantX Strategy'}</div>
+        <div class="pill-row">${instrPills}</div>
+        <div class="pill-row">
+          <span class="pill pill-purple">${getStyleLabel(S.style)}</span>
+          ${sessPills}
+        </div>
+      </div>
+      <div class="sc-body">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:16px">Risk Parameters</div>
+        <div class="risk-grid">
+          <div class="risk-item"><div class="ri-label">Account Size</div><div class="ri-val" style="font-size:14px">${getAccountDisplay()}</div></div>
+          <div class="risk-item"><div class="ri-label">Daily Stop</div><div class="ri-val">${S.daily_loss ? '£' + fmtNum(parseFloat(S.daily_loss)) : '—'}</div><div class="ri-sub">${getDailyLossPct() > 0 ? getDailyLossPct().toFixed(1) + '% of account' : ''}</div></div>
+          <div class="risk-item"><div class="ri-label">Risk Per Trade</div><div class="ri-val">${S.risk_per_trade ? '£' + fmtNum(parseFloat(S.risk_per_trade)) : '—'}</div><div class="ri-sub">${getRiskPctPt() > 0 ? getRiskPctPt().toFixed(1) + '% of account' : ''}</div></div>
+          <div class="risk-item"><div class="ri-label">Max Trades/Day</div><div class="ri-val">${S.max_trades}</div></div>
+          <div class="risk-item"><div class="ri-label">Target R:R</div><div class="ri-val">${S.rr}:1</div></div>
+          <div class="risk-item"><div class="ri-label">Win Rate Est.</div><div class="ri-val">${S.win_rate}%</div></div>
+          <div class="risk-item"><div class="ri-label">Full Kelly</div><div class="ri-val">${kc.kelly}%</div></div>
+          <div class="risk-item"><div class="ri-label">Half Kelly</div><div class="ri-val">${kc.halfKelly}%</div></div>
+          <div class="risk-item"><div class="ri-label">Kelly Gate</div><div class="ri-val" style="font-size:13px">${getKellyGateLabel(S.kelly_gate)}</div></div>
+          <div class="risk-item"><div class="ri-label">Kelly Status</div><div class="ri-val"><span class="pill ${kellyPillCls}" style="font-size:11px">${kc.status.label}</span></div></div>
+        </div>
+        ${S.edge_hypothesis ? `<div style="margin-top:8px"><div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:10px">Edge Hypothesis</div><div class="edge-box">"I believe I have an edge because ${esc(S.edge_hypothesis)}"</div></div>` : ''}
+        <div style="margin-top:22px"><div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:14px">Expectancy Analysis</div>
+          <div class="expectancy-row">
+            <div class="exp-item">
+              <div class="exp-val" style="color:${exp >= 0 ? 'var(--green)' : 'var(--red)'}">
+                ${exp >= 0 ? '+' : ''}${exp.toFixed(3)}
+              </div>
+              <div class="exp-label">Expectancy per £1 risked</div>
+            </div>
+            ${expPer100 !== null ? `<div class="exp-item">
+              <div class="exp-val" style="color:${expPer100 >= 0 ? 'var(--green)' : 'var(--red)'}">
+                ${expPer100 >= 0 ? '+' : ''}£${fmtNum(Math.abs(expPer100))}
+              </div>
+              <div class="exp-label">Expected per 100 trades at £${fmtNum(parseFloat(S.risk_per_trade))} risk</div>
+            </div>` : ''}
+            <div class="exp-item">
+              <div class="exp-val" style="color:var(--text-secondary)">${S.win_rate}%</div>
+              <div class="exp-label">Win rate at ${S.rr}:1 R:R</div>
+            </div>
+          </div>
+          ${exp < 0 ? `<div class="alert alert-warn" style="margin-top:14px"><span class="alert-icon">⚠</span><p><strong>Negative expectancy.</strong> At a ${S.win_rate}% win rate and ${S.rr}:1 R:R, this strategy has a negative expected value per trade. You need either a higher win rate (above ${((1/(1+S.rr))*100).toFixed(1)}%) or a higher R:R target to achieve positive expectancy.</p></div>` : `<div class="alert alert-ok" style="margin-top:14px"><span class="alert-icon">✓</span><p>Positive expectancy at your stated ${S.win_rate}% win rate and ${S.rr}:1 R:R. Expected to generate £${exp.toFixed(3)} for every £1 risked over a large sample.</p></div>`}
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT ACTIONS -->
+    <div class="export-row">
+      <button class="btn btn-primary btn-lg" onclick="downloadPDF()">⬇ Download PDF</button>
+      <button class="btn btn-secondary btn-lg" onclick="showShareModal()">🔗 Copy Shareable Link</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-ghost" onclick="S.step=13;render()">← Edit Strategy</button>
+    </div>
+
+    <!-- MODULE 3: CLAUDE PROMPT -->
+    <div class="module-label">Module 3 — Claude Prompt</div>
+    <div class="prompt-block">
+      <div class="pb-head">
+        <div class="pb-title">Copy-paste this prompt to Claude, ChatGPT, or any LLM</div>
+        <div class="pb-actions">
+          <button class="btn btn-secondary btn-sm" onclick="copyPrompt()">Copy Prompt</button>
+          <button class="btn btn-primary btn-sm" onclick="openInClaude()">Open in Claude →</button>
+        </div>
+      </div>
+      <div class="prompt-pre" id="prompt-content">${formatPrompt(generateClaudePrompt())}</div>
+    </div>
+
+    <div class="disclaimer">
+      <p>This strategy was generated by QuantX Strategy Builder, a tool by LDU AI QuantX (LDU Consulting Ltd). It is not financial advice. All trading involves significant risk of loss. The Kelly Criterion and risk parameters shown are mathematical frameworks and do not guarantee profitable outcomes. Past performance of any strategy does not guarantee future results. Never trade with money you cannot afford to lose. LDU Consulting Ltd accepts no responsibility for trading losses incurred through use of this tool.</p>
+    </div>
+
+    <div style="text-align:center;padding:24px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary)">
+      LDU AI QuantX &nbsp;|&nbsp; 量智 &nbsp;|&nbsp; Trade like an institution.
+      <br><br>
+      <button class="btn btn-ghost btn-sm" onclick="S.step=0;S.instruments=[];S.strategy_name='';render()">Build another strategy</button>
+    </div>
+  </div>`;
+}
+
+function formatPrompt(text) {
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^(STRATEGY NAME|INSTRUMENT|ACCOUNT SIZE|TRADING STYLE|SESSION|PRIMARY TIMEFRAME|RISK RULES.*|EDGE HYPOTHESIS|ENTRY CONDITIONS|EXIT RULES|PERFORMANCE BENCHMARKS|Please produce):/gm, '<span class="pk">$&</span>')
+    .replace(/^(Daily loss limit|Maximum risk|Maximum trades|Minimum R:R|Kelly gating|Kelly status|Primary signal|Filter conditions|Confirmation|Stop loss|Profit target|Partial exits|Minimum win rate|Your stated win rate|Expectancy per|Minimum profit factor|Maximum drawdown):/gm, '<span class="ps">$&</span>')
+    .replace(/\n/g, '<br>');
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN RENDER
+══════════════════════════════════════════════════════════════ */
+function render() {
+  const app = document.getElementById('app');
+  updateProgressBar();
+  switch(S.step) {
+    case 0:  app.innerHTML = renderLanding(); break;
+    case 1:  app.innerHTML = renderQ1(); break;
+    case 2:  app.innerHTML = renderQ2(); break;
+    case 3:  app.innerHTML = renderQ3(); break;
+    case 4:  app.innerHTML = renderQ4(); break;
+    case 5:  app.innerHTML = renderQ5(); break;
+    case 6:  app.innerHTML = renderQ6(); break;
+    case 7:  app.innerHTML = renderQ7(); break;
+    case 8:  app.innerHTML = renderQ8(); break;
+    case 9:  app.innerHTML = renderQ9(); break;
+    case 10: app.innerHTML = renderKellyCard(); break;
+    case 11: app.innerHTML = renderQ10(); break;
+    case 12: app.innerHTML = renderQ11(); break;
+    case 13: app.innerHTML = renderQ12(); break;
+    case 14: app.innerHTML = renderCompletion(); startCompletionAnim(); break;
+    case 15: app.innerHTML = renderOutput(); break;
+    default: app.innerHTML = renderLanding();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════ */
+function goStep(n) {
+  S.validation_error = '';
+  S.step = n;
+  render();
+}
+
+function goNext() {
+  const err = validate();
+  if (err) {
+    S.validation_error = err;
+    render();
+    return;
+  }
+  S.validation_error = '';
+  S.step++;
+  render();
+}
+
+function startBasic() { S.step = 1; render(); }
+function comingSoon() { alert('Import existing strategy coming in Phase 2. Start the Basic Path to build your strategy from scratch.'); }
+
+/* ══════════════════════════════════════════════════════════════
+   TOGGLE HELPERS
+══════════════════════════════════════════════════════════════ */
+function toggleInstrument(id) {
+  const idx = S.instruments.indexOf(id);
+  if (idx >= 0) S.instruments.splice(idx, 1);
+  else S.instruments.push(id);
+  S.validation_error = '';
+  render();
+}
+
+function toggleSession(id) {
+  const idx = S.sessions.indexOf(id);
+  if (idx >= 0) S.sessions.splice(idx, 1);
+  else S.sessions.push(id);
+  S.validation_error = '';
+  render();
+}
+
+function setAcctRange(id) {
+  S.acct_range = id;
+  S.acct_prop = false;
+  S.acct_exact = '';
+  render();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIVE CALC UPDATES (avoids full re-render)
+══════════════════════════════════════════════════════════════ */
+function updateQ4Calcs() {
+  const acctSize = getAccountSize();
+  const dailyLoss = parseFloat(S.daily_loss) || 0;
+  const pct = acctSize > 0 ? (dailyLoss / acctSize * 100) : 0;
+  const rpt = parseFloat(S.risk_per_trade) || 0;
+  const maxTrades = rpt > 0 ? Math.floor(dailyLoss / rpt) : null;
+  const calcs = document.getElementById('q4-calcs');
+  if (calcs) {
+    calcs.innerHTML = `
+      <div class="calc-row"><span class="calc-key">Account size</span><span class="calc-val cv-accent">${acctSize ? '£' + fmtNum(acctSize) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">Daily loss limit</span><span class="calc-val cv-accent">${dailyLoss ? '£' + fmtNum(dailyLoss) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">As % of account</span><span class="calc-val ${pct > 5 ? 'cv-red' : pct > 2 ? 'cv-warn' : 'cv-green'}">${pct > 0 ? pct.toFixed(1) + '%' : '—'}</span></div>
+      ${maxTrades !== null ? `<div class="calc-row"><span class="calc-key">Full losers before daily stop</span><span class="calc-val cv-accent">${maxTrades}</span></div>` : ''}
+    `;
+  }
+}
+
+function updateQ5Calcs() {
+  const acctSize = getAccountSize();
+  const rpt = parseFloat(S.risk_per_trade) || 0;
+  const dl = parseFloat(S.daily_loss) || 0;
+  const pct = acctSize > 0 ? (rpt / acctSize * 100) : 0;
+  const maxTrades = dl > 0 && rpt > 0 ? Math.floor(dl / rpt) : null;
+  const halfKellyPct = calcKelly(S.win_rate, S.rr) / 2 * 100;
+  const calcs = document.getElementById('q5-calcs');
+  if (calcs) {
+    calcs.innerHTML = `
+      <div class="calc-row"><span class="calc-key">Risk per trade</span><span class="calc-val cv-accent">${rpt ? '£' + fmtNum(rpt) : '—'}</span></div>
+      <div class="calc-row"><span class="calc-key">As % of account</span><span class="calc-val ${pct > 2 ? 'cv-warn' : 'cv-green'}">${pct > 0 ? pct.toFixed(1) + '%' : '—'}</span></div>
+      ${maxTrades !== null ? `<div class="calc-row"><span class="calc-key">Max losses before daily stop</span><span class="calc-val cv-accent">${maxTrades} trades</span></div>` : ''}
+      <div class="calc-row"><span class="calc-key">Half Kelly estimate (${S.win_rate}% WR, ${S.rr}:1 RR)</span><span class="calc-val cv-accent">${halfKellyPct.toFixed(1)}%${acctSize ? ' · £' + fmtNum(acctSize * halfKellyPct / 100) : ''}</span></div>
+    `;
+  }
+}
+
+function updateQ9Calcs() {
+  const rr = S.rr;
+  const rows = [40, 50, 60].map(wr => {
+    const exp = calcExpectancy(wr, rr);
+    const cls = exp > 0 ? 'pos' : 'neg';
+    const highlight = wr === 50 ? 'highlight' : '';
+    return `<tr class="${cls} ${highlight}"><td>${wr}%</td><td>${rr.toFixed(1)}:1</td><td>${exp > 0 ? '+' : ''}${exp.toFixed(3)}</td><td>${exp > 0 ? '✓ Positive' : '✗ Negative'}</td></tr>`;
+  }).join('');
+  const calcs = document.getElementById('q9-calcs');
+  if (calcs) {
+    calcs.innerHTML = `<table class="payoff-tbl">
+      <thead><tr><th>Win Rate</th><th>R:R</th><th>Expectancy per £1</th><th>Result</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+}
+
+function updateQ10Calcs() {
+  const wr = S.win_rate;
+  const rr = S.rr;
+  const kelly = calcKelly(wr, rr);
+  const halfKelly = kelly / 2;
+  const acctSize = getAccountSize();
+  const rptPct = getRiskPctPt();
+  const ks = kellyStatus(rptPct, wr, rr);
+  const kellyAmt = acctSize ? '£' + fmtNum(acctSize * kelly) : '';
+  const halfKellyAmt = acctSize ? '£' + fmtNum(acctSize * halfKelly) : '';
+  const calcs = document.getElementById('q10-calcs');
+  if (calcs) {
+    calcs.innerHTML = `
+      <div class="calc-row"><span class="calc-key">Win rate</span><span class="calc-val cv-accent">${wr}%</span></div>
+      <div class="calc-row"><span class="calc-key">Target R:R</span><span class="calc-val cv-accent">${rr}:1</span></div>
+      <div class="calc-row"><span class="calc-key">Full Kelly</span><span class="calc-val cv-accent">${(kelly*100).toFixed(1)}%${kellyAmt ? ' · ' + kellyAmt : ''}</span></div>
+      <div class="calc-row"><span class="calc-key">Half Kelly (recommended)</span><span class="calc-val cv-green">${(halfKelly*100).toFixed(1)}%${halfKellyAmt ? ' · ' + halfKellyAmt : ''}</span></div>
+      <div class="calc-row"><span class="calc-key">Your risk per trade</span><span class="calc-val ${ks.cls}">${rptPct > 0 ? rptPct.toFixed(1) + '%' : '—'} · ${ks.label}</span></div>
+    `;
+  }
+}
+
+function reRenderCalcs() {}
+
+/* ══════════════════════════════════════════════════════════════
+   COMPLETION ANIMATION
+══════════════════════════════════════════════════════════════ */
+function startCompletionAnim() {
+  const items = document.querySelectorAll('.comp-item');
+  items.forEach((el, i) => {
+    setTimeout(() => el.classList.add('show'), i * 250 + 200);
+  });
+  setTimeout(() => { S.step = 15; render(); }, Math.max(2500, items.length * 250 + 800));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EXPORT — PDF
+══════════════════════════════════════════════════════════════ */
+function downloadPDF() {
+  window.print();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EXPORT — SHARE LINK
+══════════════════════════════════════════════════════════════ */
+function generateShareData() {
+  const data = {
+    instruments: S.instruments, instrument_other: S.instrument_other,
+    acct_range: S.acct_range, acct_exact: S.acct_exact, acct_prop: S.acct_prop,
+    acct_prop_size: S.acct_prop_size, acct_prop_daily: S.acct_prop_daily, acct_prop_target: S.acct_prop_target,
+    experience: S.experience, daily_loss: S.daily_loss, risk_per_trade: S.risk_per_trade,
+    max_trades: S.max_trades, style: S.style, sessions: S.sessions,
+    rr: S.rr, win_rate: S.win_rate, kelly_gate: S.kelly_gate,
+    strategy_name: S.strategy_name, edge_hypothesis: S.edge_hypothesis, step: 15
+  };
+  return btoa(JSON.stringify(data));
+}
+
+function showShareModal() {
+  const encoded = generateShareData();
+  const url = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+  const modal = document.getElementById('modal-root');
+  modal.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-title">Share Your Strategy</div>
+      <div class="modal-desc">Anyone with this link can view your strategy in read-only mode.</div>
+      <div class="url-box">${url}</div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="copyShareUrl('${encodeURIComponent(url)}')">Copy Link</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function copyShareUrl(encodedUrl) {
+  navigator.clipboard.writeText(decodeURIComponent(encodedUrl)).then(() => {
+    showToast('Link copied to clipboard');
+    closeModal();
+  }).catch(() => { showToast('Could not copy — please copy the URL manually'); });
+}
+
+function copyPrompt() {
+  const text = generateClaudePrompt();
+  navigator.clipboard.writeText(text).then(() => showToast('Prompt copied to clipboard')).catch(() => showToast('Copy failed — select and copy manually'));
+}
+
+function openInClaude() {
+  const text = encodeURIComponent(generateClaudePrompt());
+  window.open(`https://claude.ai/new?q=${text}`, '_blank');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:9999px;padding:12px 24px;font-size:14px;z-index:300;animation:fadeUp 0.3s var(--ease-expo) both;box-shadow:0 8px 32px rgba(0,0,0,0.5)';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
